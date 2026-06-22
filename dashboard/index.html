@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muturi's Black Gold — Bed Monitor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --soil-900: #241A10;
+    --soil-800: #3D2E1E;
+    --soil-700: #4A3824;
+    --soil-600: #5C462D;
+    --soil-400: #8A6D49;
+    --soil-300: #B2986F;
+    --cream: #F6F0E4;
+    --cream-dim: #ECE3D0;
+    --paper: #FFFDF8;
+    --moss-500: #5C7A4A;
+    --moss-600: #46603A;
+    --moss-700: #344728;
+    --rust-500: #B5563A;
+    --rust-600: #93432C;
+    --amber-500: #C9912E;
+    --amber-600: #A4731F;
+    --slate-500: #3D7A8A;
+    --plum-500: #8A5C9E;
+    --line: rgba(36, 26, 16, 0.10);
+    --line-strong: rgba(36, 26, 16, 0.18);
+    --shadow-sm: 0 1px 2px rgba(36,26,16,0.06), 0 1px 1px rgba(36,26,16,0.04);
+    --shadow-md: 0 4px 14px rgba(36,26,16,0.07), 0 1px 3px rgba(36,26,16,0.05);
+    --shadow-lg: 0 12px 32px rgba(36,26,16,0.10), 0 2px 8px rgba(36,26,16,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(92,122,74,0.05) 0%, transparent 45%),
+      radial-gradient(circle at 88% 18%, rgba(181,86,58,0.04) 0%, transparent 40%);
+    color: var(--soil-900);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 32px 64px;
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 36px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .brand-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--moss-600);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--moss-500);
+    box-shadow: 0 0 0 3px rgba(92,122,74,0.16);
+    display: inline-block;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 42px;
+    letter-spacing: -0.015em;
+    color: var(--soil-900);
+  }
+
+  h1 em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--rust-500);
+  }
+
+  .header-meta {
+    text-align: right;
+    font-size: 13px;
+    color: var(--soil-600);
+  }
+
+  .header-meta .clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--soil-900);
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Connection banner ── */
+  .conn-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 11px 18px;
+    border-radius: 10px;
+    margin-bottom: 28px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    color: var(--soil-600);
+  }
+  .conn-banner.live { color: var(--moss-700); border-color: rgba(92,122,74,0.28); }
+  .conn-banner.error { color: var(--rust-600); border-color: rgba(181,86,58,0.28); }
+  .conn-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--soil-400);
+    flex-shrink: 0;
+  }
+  .conn-banner.live .conn-dot { background: var(--moss-500); animation: pulse 2s ease-in-out infinite; }
+  .conn-banner.error .conn-dot { background: var(--rust-500); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(92,122,74,0.35); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 4px rgba(92,122,74,0); }
+  }
+
+  /* ── Summary strip ── */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 40px;
+  }
+
+  .summary-cell {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    padding: 22px 24px;
+    position: relative;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .summary-cell:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+
+  .summary-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--soil-600);
+    margin-bottom: 10px;
+  }
+
+  .summary-value {
+    font-family: 'Fraunces', serif;
+    font-size: 34px;
+    font-weight: 600;
+    color: var(--soil-900);
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .summary-unit {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--soil-600);
+  }
+
+  /* ── Section heading ── */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 23px;
+    font-weight: 600;
+  }
+
+  .section-note {
+    font-size: 13px;
+    color: var(--soil-600);
+  }
+
+  /* ── Sensor grid ── */
+  .sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 44px;
+  }
+
+  .sensor-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .sensor-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+
+  .sensor-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 4px;
+  }
+  .sensor-card.humid::before { background: var(--amber-500); }
+  .sensor-card.airtemp::before { background: var(--rust-500); }
+  .sensor-card.moist::before { background: var(--slate-500); }
+  .sensor-card.ph::before { background: var(--plum-500); }
+
+  .sensor-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--soil-600);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sensor-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .sensor-status.ok { background: rgba(92,122,74,0.15); color: var(--moss-700); }
+  .sensor-status.warn { background: rgba(201,145,46,0.17); color: var(--amber-600); }
+  .sensor-status.alert { background: rgba(181,86,58,0.15); color: var(--rust-600); }
+  .sensor-status.offline { background: rgba(138,109,73,0.14); color: var(--soil-600); }
+
+  .sensor-value {
+    font-family: 'Fraunces', serif;
+    font-size: 40px;
+    font-weight: 600;
+    color: var(--soil-900);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .sensor-value .unit {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--soil-600);
+    margin-left: 2px;
+  }
+
+  .sensor-range {
+    font-size: 11.5px;
+    color: var(--soil-400);
+    margin-bottom: 12px;
+  }
+
+  .range-bar {
+    height: 6px;
+    border-radius: 4px;
+    background: var(--cream-dim);
+    position: relative;
+    overflow: hidden;
+  }
+  .range-fill {
+    position: absolute;
+    top: 0; left: 0; height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease, background 0.5s ease;
+  }
+
+  /* ── Beds table ── */
+  .beds-panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 44px;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--soil-600);
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--line);
+    background: var(--cream-dim);
+  }
+
+  tbody td {
+    padding: 15px 22px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(92,122,74,0.045); }
+
+  .bed-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 12px;
+  }
+  .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .pill.healthy { background: rgba(92,122,74,0.15); color: var(--moss-700); }
+  .pill.healthy::before { background: var(--moss-500); }
+  .pill.attention { background: rgba(201,145,46,0.17); color: var(--amber-600); }
+  .pill.attention::before { background: var(--amber-500); }
+  .pill.offline { background: rgba(138,109,73,0.15); color: var(--soil-600); }
+  .pill.offline::before { background: var(--soil-400); }
+
+  /* ── History chart ── */
+  .chart-panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 28px 28px 24px;
+    margin-bottom: 8px;
+  }
+
+  .chart-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .chart-tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 15px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--cream);
+    color: var(--soil-600);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chart-tab:hover { border-color: var(--line-strong); }
+  .chart-tab.active {
+    background: var(--soil-900);
+    color: var(--cream);
+    border-color: var(--soil-900);
+  }
+
+  #chartCanvas { width: 100%; height: 260px; display: block; }
+
+  .empty-state {
+    text-align: center;
+    padding: 52px 24px;
+    color: var(--soil-600);
+  }
+  .empty-state .empty-icon {
+    font-family: 'Fraunces', serif;
+    font-size: 34px;
+    color: var(--soil-300);
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .summary { grid-template-columns: repeat(2, 1fr); }
+    .sensor-grid { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 30px; }
+  }
+  @media (max-width: 560px) {
+    .summary { grid-template-columns: 1fr; }
+    .sensor-grid { grid-template-columns: 1fr; }
+    header { flex-direction: column; align-items: flex-start; }
+    .header-meta { text-align: left; }
+  }
+
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--moss-500);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="brand-eyebrow">Muturi's Black Gold — IoT bed monitor</div>
+      <h1>Vermiculture <em>watch</em></h1>
+    </div>
+    <div class="header-meta">
+      <div class="clock" id="clock">--:--:--</div>
+      <div id="dateLabel">—</div>
+    </div>
+  </header>
+
+  <div class="conn-banner" id="connBanner">
+    <div class="conn-dot"></div>
+    <span id="connText">Connecting to Firebase…</span>
+  </div>
+
+  <div class="summary" id="summaryStrip">
+    <div class="summary-cell">
+      <div class="summary-label">Beds reporting</div>
+      <div class="summary-value" id="bedsCount">—</div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-label">Avg moisture</div>
+      <div class="summary-value" id="avgMoisture">—<span class="summary-unit">%</span></div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-label">Avg pH</div>
+      <div class="summary-value" id="avgPh">—</div>
+    </div>
+    <div class="summary-cell">
+      <div class="summary-label">Needs attention</div>
+      <div class="summary-value" id="attentionCount">—</div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="section-title">Bed 01 — live readings</div>
+    <div class="section-note" id="lastUpdated">Waiting for data…</div>
+  </div>
+
+  <div class="sensor-grid">
+    <div class="sensor-card airtemp">
+      <div class="sensor-name">Air temperature <span class="sensor-status ok" id="airTempStatus">—</span></div>
+      <div class="sensor-value" id="airTempVal">—<span class="unit">°C</span></div>
+      <div class="sensor-range">Ideal range 20–30°C</div>
+      <div class="range-bar"><div class="range-fill" id="airTempBar" style="width:0%; background:var(--rust-500)"></div></div>
+    </div>
+
+    <div class="sensor-card humid">
+      <div class="sensor-name">Air humidity <span class="sensor-status ok" id="humidStatus">—</span></div>
+      <div class="sensor-value" id="humidVal">—<span class="unit">%</span></div>
+      <div class="sensor-range">Ideal range 60–85%</div>
+      <div class="range-bar"><div class="range-fill" id="humidBar" style="width:0%; background:var(--amber-500)"></div></div>
+    </div>
+
+    <div class="sensor-card moist">
+      <div class="sensor-name">Soil moisture <span class="sensor-status ok" id="moistStatus">—</span></div>
+      <div class="sensor-value" id="moistVal">—<span class="unit">%</span></div>
+      <div class="sensor-range">Ideal range 60–80%</div>
+      <div class="range-bar"><div class="range-fill" id="moistBar" style="width:0%; background:var(--slate-500)"></div></div>
+    </div>
+
+    <div class="sensor-card ph">
+      <div class="sensor-name">pH level <span class="sensor-status ok" id="phStatus">—</span></div>
+      <div class="sensor-value" id="phVal">—</div>
+      <div class="sensor-range">Ideal range 6.5–8.0</div>
+      <div class="range-bar"><div class="range-fill" id="phBar" style="width:0%; background:var(--plum-500)"></div></div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="section-title">All beds</div>
+    <div class="section-note">Auto-refreshes as new beds report in</div>
+  </div>
+
+  <div class="beds-panel">
+    <table>
+      <thead>
+        <tr>
+          <th>Bed</th>
+          <th>Air temp</th>
+          <th>Moisture</th>
+          <th>pH</th>
+          <th>Last seen</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="bedsTableBody">
+        <tr><td colspan="6" style="text-align:center; color:var(--soil-600); padding:36px;">No bed data yet — once your ESP32 sends a reading, it'll show up here.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-head" style="margin-top:44px;">
+    <div class="section-title">History — bed 01</div>
+  </div>
+
+  <div class="chart-panel">
+    <div class="chart-tabs">
+      <div class="chart-tab active" data-metric="moisture_pct">Moisture</div>
+      <div class="chart-tab" data-metric="air_temp">Air temp</div>
+      <div class="chart-tab" data-metric="humidity">Humidity</div>
+      <div class="chart-tab" data-metric="ph">pH</div>
+    </div>
+    <div id="chartContainer">
+      <canvas id="chartCanvas"></canvas>
+    </div>
+    <div class="empty-state" id="chartEmpty" style="display:none;">
+      <div class="empty-icon">∿</div>
+      <div>No history yet. Readings will plot here once your device starts logging.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ───────────────────────────────────────────────
+// CONFIG — your Firebase Realtime Database URL
+// ───────────────────────────────────────────────
+const FIREBASE_URL = "https://vermiculture-monitor-default-rtdb.firebaseio.com";
+const PRIMARY_BED = "bed_01_group4e";
+const POLL_INTERVAL_MS = 5000;
+
+const RANGES = {
+  air_temp:  { min: 20, max: 30, unit: '°C' },
+  humidity:  { min: 60, max: 85, unit: '%' },
+  moisture_pct: { min: 60, max: 80, unit: '%' },
+  ph: { min: 6.5, max: 8.0, unit: '' }
+};
+
+function clockTick() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString();
+  document.getElementById('dateLabel').textContent = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+clockTick();
+setInterval(clockTick, 1000);
+
+function statusFor(value, range) {
+  if (value === null || value === undefined) return { cls: 'offline', label: 'no data' };
+  if (value < range.min || value > range.max) {
+    const dist = Math.min(Math.abs(value - range.min), Math.abs(value - range.max));
+    const span = range.max - range.min;
+    return dist > span * 0.3 ? { cls: 'alert', label: 'alert' } : { cls: 'warn', label: 'watch' };
+  }
+  return { cls: 'ok', label: 'healthy' };
+}
+
+function fillPct(value, range) {
+  if (value === null || value === undefined) return 0;
+  const padded_min = range.min - (range.max - range.min) * 0.3;
+  const padded_max = range.max + (range.max - range.min) * 0.3;
+  const pct = ((value - padded_min) / (padded_max - padded_min)) * 100;
+  return Math.max(4, Math.min(100, pct));
+}
+
+function fillColor(status) {
+  if (status === 'alert') return 'var(--rust-500)';
+  if (status === 'warn') return 'var(--amber-500)';
+  return 'var(--moss-500)';
+}
+
+function setBanner(state, text) {
+  const banner = document.getElementById('connBanner');
+  banner.className = 'conn-banner ' + state;
+  document.getElementById('connText').textContent = text;
+}
+
+function timeAgo(ts) {
+  if (!ts) return 'never';
+  const diff = Math.floor((Date.now() / 1000) - ts);
+  if (diff < 0) return 'just now';
+  if (diff < 60) return diff + 's ago';
+  if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+  return Math.floor(diff / 3600) + 'h ago';
+}
+
+function updateSensorCards(reading) {
+  if (!reading) return;
+
+  const fields = [
+    { key: 'air_temp', valId: 'airTempVal', statusId: 'airTempStatus', barId: 'airTempBar', range: RANGES.air_temp },
+    { key: 'humidity', valId: 'humidVal', statusId: 'humidStatus', barId: 'humidBar', range: RANGES.humidity },
+    { key: 'moisture_pct', valId: 'moistVal', statusId: 'moistStatus', barId: 'moistBar', range: RANGES.moisture_pct },
+    { key: 'ph', valId: 'phVal', statusId: 'phStatus', barId: 'phBar', range: RANGES.ph }
+  ];
+
+  fields.forEach(f => {
+    const value = reading[f.key];
+    const valEl = document.getElementById(f.valId);
+    const unit = f.range.unit;
+    valEl.innerHTML = (value === null || value === undefined) ? '—' : value + (unit ? '<span class="unit">' + unit + '</span>' : '');
+
+    const st = statusFor(value, f.range);
+    const statusEl = document.getElementById(f.statusId);
+    statusEl.textContent = st.label;
+    statusEl.className = 'sensor-status ' + st.cls;
+
+    const barEl = document.getElementById(f.barId);
+    barEl.style.width = fillPct(value, f.range) + '%';
+    barEl.style.background = fillColor(st.cls);
+  });
+
+  document.getElementById('lastUpdated').textContent = 'Updated ' + new Date(reading._fetchedAt || Date.now()).toLocaleTimeString();
+}
+
+function updateBedsTable(allReadings) {
+  const tbody = document.getElementById('bedsTableBody');
+  const bedIds = Object.keys(allReadings || {});
+
+  if (bedIds.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--soil-600); padding:36px;">No bed data yet — once your ESP32 sends a reading, it\\'ll show up here.</td></tr>';
+    document.getElementById('bedsCount').textContent = '0';
+    document.getElementById('avgMoisture').innerHTML = '—<span class="summary-unit">%</span>';
+    document.getElementById('avgPh').textContent = '—';
+    document.getElementById('attentionCount').textContent = '0';
+    return;
+  }
+
+  let rows = '';
+  let moistures = [], phs = [], attentionCount = 0;
+
+  bedIds.forEach(bedId => {
+    const r = allReadings[bedId];
+    const airSt = statusFor(r.air_temp, RANGES.air_temp);
+    const moistSt = statusFor(r.moisture_pct, RANGES.moisture_pct);
+    const phSt = statusFor(r.ph, RANGES.ph);
+
+    let overall = 'healthy';
+    if (airSt.cls === 'alert' || moistSt.cls === 'alert' || phSt.cls === 'alert') overall = 'attention';
+    else if (airSt.cls === 'warn' || moistSt.cls === 'warn' || phSt.cls === 'warn') overall = 'attention';
+    if (overall === 'attention') attentionCount++;
+
+    if (r.moisture_pct !== null && r.moisture_pct !== undefined) moistures.push(r.moisture_pct);
+    if (r.ph !== null && r.ph !== undefined) phs.push(r.ph);
+
+    rows += `<tr>
+      <td class="bed-id">${bedId}</td>
+      <td>${r.air_temp !== null && r.air_temp !== undefined ? r.air_temp + '°C' : '—'}</td>
+      <td>${r.moisture_pct !== null && r.moisture_pct !== undefined ? r.moisture_pct + '%' : '—'}</td>
+      <td>${r.ph !== null && r.ph !== undefined ? r.ph : '—'}</td>
+      <td>${timeAgo(r.uptime_s)}</td>
+      <td><span class="pill ${overall === 'healthy' ? 'healthy' : 'attention'}">${overall === 'healthy' ? 'Healthy' : 'Needs attention'}</span></td>
+    </tr>`;
+  });
+
+  tbody.innerHTML = rows;
+  document.getElementById('bedsCount').textContent = bedIds.length;
+  document.getElementById('avgMoisture').innerHTML = (moistures.length ? (moistures.reduce((a,b)=>a+b,0)/moistures.length).toFixed(1) : '—') + '<span class="summary-unit">%</span>';
+  document.getElementById('avgPh').textContent = phs.length ? (phs.reduce((a,b)=>a+b,0)/phs.length).toFixed(2) : '—';
+  document.getElementById('attentionCount').textContent = attentionCount;
+}
+
+// ───────────────────────────────────────────────
+// Chart rendering (plain canvas, no external library)
+// ───────────────────────────────────────────────
+let historyData = [];
+let activeMetric = 'moisture_pct';
+
+function drawChart() {
+  const canvas = document.getElementById('chartCanvas');
+  const container = document.getElementById('chartContainer');
+  const emptyState = document.getElementById('chartEmpty');
+
+  const points = historyData
+    .map(d => ({ t: d.uptime_s || 0, v: d[activeMetric] }))
+    .filter(d => d.v !== null && d.v !== undefined)
+    .slice(-50);
+
+  if (points.length < 2) {
+    container.style.display = 'none';
+    emptyState.style.display = 'block';
+    return;
+  }
+  container.style.display = 'block';
+  emptyState.style.display = 'none';
+
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || 800;
+  const h = 260;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.height = h + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const pad = { top: 20, right: 20, bottom: 30, left: 50 };
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  const values = points.map(p => p.v);
+  let minV = Math.min(...values), maxV = Math.max(...values);
+  if (minV === maxV) { minV -= 1; maxV += 1; }
+  const vSpan = maxV - minV;
+  minV -= vSpan * 0.1;
+  maxV += vSpan * 0.1;
+
+  ctx.strokeStyle = 'rgba(36,26,16,0.07)';
+  ctx.lineWidth = 1;
+  ctx.font = '11px JetBrains Mono, monospace';
+  ctx.fillStyle = '#5C462D';
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (plotH * i / 4);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(w - pad.right, y);
+    ctx.stroke();
+    const val = maxV - (maxV - minV) * (i / 4);
+    ctx.fillText(val.toFixed(1), 4, y + 4);
+  }
+
+  const colorMap = {
+    moisture_pct: '#3D7A8A', air_temp: '#B5563A', humidity: '#C9912E', ph: '#8A5C9E'
+  };
+  const lineColor = colorMap[activeMetric] || '#5C7A4A';
+
+  ctx.beginPath();
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  points.forEach((p, i) => {
+    const x = pad.left + (plotW * i / (points.length - 1));
+    const y = pad.top + plotH - ((p.v - minV) / (maxV - minV)) * plotH;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.lineTo(pad.left + plotW, pad.top + plotH);
+  ctx.lineTo(pad.left, pad.top + plotH);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+  grad.addColorStop(0, lineColor + '28');
+  grad.addColorStop(1, lineColor + '02');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.fillStyle = lineColor;
+  points.forEach((p, i) => {
+    const x = pad.left + (plotW * i / (points.length - 1));
+    const y = pad.top + plotH - ((p.v - minV) / (maxV - minV)) * plotH;
+    ctx.beginPath();
+    ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+document.querySelectorAll('.chart-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeMetric = tab.dataset.metric;
+    drawChart();
+  });
+});
+
+window.addEventListener('resize', () => drawChart());
+
+// ───────────────────────────────────────────────
+// Firebase polling (REST API — no SDK needed)
+// ───────────────────────────────────────────────
+async function fetchReadings() {
+  try {
+    const res = await fetch(FIREBASE_URL + '/readings.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    setBanner('live', 'Connected — live data from Firebase');
+
+    if (data && data[PRIMARY_BED]) {
+      const reading = { ...data[PRIMARY_BED], _fetchedAt: Date.now() };
+      updateSensorCards(reading);
+    }
+    updateBedsTable(data || {});
+  } catch (err) {
+    setBanner('error', 'Could not reach Firebase — check your connection');
+    console.error(err);
+  }
+}
+
+async function fetchHistory() {
+  try {
+    const res = await fetch(FIREBASE_URL + '/history/' + PRIMARY_BED + '.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data) {
+      historyData = Object.values(data).sort((a, b) => (a.uptime_s || 0) - (b.uptime_s || 0));
+    }
+    drawChart();
+  } catch (err) {
+    console.error('History fetch failed', err);
+  }
+}
+
+fetchReadings();
+fetchHistory();
+setInterval(fetchReadings, POLL_INTERVAL_MS);
+setInterval(fetchHistory, POLL_INTERVAL_MS * 2);
+</script>
+</body>
+</html>
